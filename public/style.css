@@ -1,0 +1,69 @@
+* { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+body { margin: 0; background-color: #f1f5f9; color: #1e293b; min-height: 100vh; display: flex; flex-direction: column; }
+
+/* Navbar */
+nav { background-color: #1e3a8a; color: white; padding: 14px 24px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+nav .max-w-7xl { max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 15px; }
+nav a { color: white; text-decoration: none; margin-right: 16px; font-size: 14px; }
+nav a:hover { text-decoration: underline; }
+nav .font-bold { font-weight: bold; font-size: 18px; }
+nav span { background: #1e40af; padding: 5px 12px; border-radius: 20px; font-size: 13px; margin-right: 10px; }
+nav button { background: #dc2626; color: white; border: none; padding: 6px 14px; border-radius: 5px; cursor: pointer; font-weight: 600; }
+
+/* Container Utama */
+main { max-width: 1200px; width: 100%; margin: 24px auto; padding: 0 20px; flex: 1; }
+h2 { font-size: 22px; margin-bottom: 16px; color: #0f172a; }
+h3 { font-size: 17px; margin-top: 0; margin-bottom: 12px; }
+
+/* Grid & Kartu */
+.grid { display: grid; gap: 16px; margin-bottom: 24px; }
+.md\:grid-cols-4 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.md\:grid-cols-2, .grid-cols-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.grid-cols-3 { grid-template-columns: repeat(3, 1fr); }
+.bg-white { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+.border-l-4 { border-left: 5px solid #2563eb; }
+.border-indigo-600 { border-left-color: #4f46e5; }
+.border-emerald-600 { border-left-color: #059669; }
+.border-amber-500 { border-left-color: #d97706; }
+.border-red-500 { border-left-color: #dc2626; }
+.text-2xl { font-size: 24px; font-weight: bold; margin: 4px 0; }
+.text-sm { font-size: 13px; color: #64748b; }
+
+/* Tabel */
+table { width: 100%; border-collapse: collapse; background: white; font-size: 14px; }
+thead { background-color: #e2e8f0; color: #1e293b; }
+th, td { padding: 12px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+.text-right { text-align: right; }
+.text-center { text-align: center; }
+.bg-red-50, .bg-red-100 { background-color: #fee2e2; }
+.bg-amber-50 { background-color: #fef3c7; }
+
+/* Badge & Warna Teks */
+.text-red-600, .text-red-700 { color: #dc2626; font-weight: bold; }
+.text-emerald-600, .text-emerald-700 { color: #059669; font-weight: bold; }
+.bg-emerald-100 { background: #d1fae5; color: #065f46; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+.bg-amber-100 { background: #fef3c7; color: #92400e; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+.bg-red-600 { background: #dc2626; color: white; padding: 3px 8px; border-radius: 4px; font-size: 12px; }
+.bg-blue-100 { background: #dbeafe; color: #1e40af; padding: 3px 8px; border-radius: 4px; font-size: 12px; }
+
+/* Tombol & Form */
+a.bg-blue-600, button.bg-blue-600, button.bg-blue-900 {
+    background-color: #1d4ed8; color: white; padding: 9px 16px; border-radius: 6px;
+    text-decoration: none; border: none; cursor: pointer; font-weight: 600; display: inline-block;
+}
+button.bg-emerald-600 { background-color: #059669; color: white; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; }
+button.bg-red-600 { background-color: #dc2626; color: white; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; }
+a.bg-slate-300 { background-color: #cbd5e1; color: #1e293b; padding: 9px 16px; border-radius: 6px; text-decoration: none; }
+
+input, select, textarea {
+    width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 6px; margin-top: 4px; margin-bottom: 12px; font-size: 14px;
+}
+.flex { display: flex; align-items: center; gap: 10px; }
+.justify-between { justify-content: space-between; }
+.mb-4 { margin-bottom: 16px; }
+
+/* Login Box */
+body.bg-slate-200 { justify-content: center; align-items: center; background: #cbd5e1; }
+.max-w-md { max-width: 400px; width: 100%; }
+
+nav span { color: #ffffff !important; font-weight: 500; }
