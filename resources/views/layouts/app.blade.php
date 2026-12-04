@@ -15,8 +15,11 @@
                 <a href="{{ route('dashboard') }}" class="font-bold text-lg tracking-wide">🛒 SINAR MART</a>
                 <div class="flex flex-wrap gap-4 text-sm">
                     <a href="{{ route('dashboard') }}" class="hover:text-blue-200 {{ request()->routeIs('dashboard') ? 'underline font-semibold' : '' }}">Dashboard</a>
-                    <a href="{{ route('barang.index') }}" class="hover:text-blue-200 {{ request()->routeIs('barang.*') ? 'underline font-semibold' : '' }}">Barang & Stok</a>
-                    <a href="{{ route('penerimaan.index') }}" class="hover:text-blue-200 {{ request()->routeIs('penerimaan.*') ? 'underline font-semibold' : '' }}">Penerimaan</a>
+
+                    @if(in_array(auth()->user()->peran, ['pemilik', 'admin_gudang']))
+                        <a href="{{ route('barang.index') }}" class="hover:text-blue-200 {{ request()->routeIs('barang.*') ? 'underline font-semibold' : '' }}">Barang & Stok</a>
+                        <a href="{{ route('penerimaan.index') }}" class="hover:text-blue-200 {{ request()->routeIs('penerimaan.*') ? 'underline font-semibold' : '' }}">Penerimaan</a>
+                    @endif
 
                     @if(auth()->user()->peran === 'pemilik')
                         <a href="{{ route('transaksi.index') }}" class="hover:text-blue-200 {{ request()->routeIs('transaksi.*') ? 'underline font-semibold' : '' }}">Transaksi</a>
@@ -30,7 +33,7 @@
                 <span class="bg-blue-800 px-3 py-1 rounded-full">
                     {{ auth()->user()->nama }} ({{ strtoupper(str_replace('_', ' ', auth()->user()->peran)) }})
                 </span>
-                <form action="{{ route('logout') }}" method="POST">
+                <form action="{{ route('logout') }}" method="POST" style="margin:0;">
                     @csrf
                     <button type="submit" class="bg-red-600 hover:bg-red-700 px-3 py-1 rounded text-white font-medium">Keluar</button>
                 </form>

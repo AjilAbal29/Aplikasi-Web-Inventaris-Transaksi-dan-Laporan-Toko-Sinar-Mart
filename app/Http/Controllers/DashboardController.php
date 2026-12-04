@@ -15,6 +15,23 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
 
+        if ($user->peran === 'kasir') {
+            $shiftAktif = \App\Models\Shift::where('kasir_id', $user->id)
+                ->whereNull('waktu_tutup')
+                ->latest('waktu_buka')
+                ->first();
+
+            $transaksis = \App\Models\Transaksi::with('details.barang')
+                ->whereHas('shift', fn($q) => $q->where('kasir_id', $user->id))
+                ->latest('waktu')
+                ->limit(10)
+                ->get();
+
+            $barangs = Barang::where('aktif', 1)->where('stok', '>', 0)->get();
+
+            return view('dashboard.kasir', compact('shiftAktif', 'transaksis', 'barangs'));
+        }
+
         // Jika Admin Gudang, arahkan ke dashboard ringkas gudang
         if ($user->peran === 'admin_gudang') {
             $stokMenipis = Barang::whereColumn('stok', '<=', 'stok_minimum')->where('aktif', 1)->get();

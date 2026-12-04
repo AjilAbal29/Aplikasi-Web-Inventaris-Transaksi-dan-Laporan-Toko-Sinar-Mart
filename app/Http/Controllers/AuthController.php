@@ -26,7 +26,19 @@ class AuthController extends Controller
 
         $user = User::where('username', $request->username)->first();
 
-        // Cek user ada, aktif, dan password ter-hash cocok
+                // Cek user ada, aktif, dan password ter-hash cocok
+        if ($user && $user->aktif && Hash::check($request->password, $user->password_hash)) {
+            // Aplikasi web untuk Pemilik, Admin Gudang, dan Pemasok
+            if (!in_array($user->peran, ['pemilik', 'admin_gudang', 'pemasok', 'kasir'])) {
+                return back()->withErrors(['username' => 'Peran akun tidak dikenali.']);
+            }
+
+            Auth::login($user);
+            $request->session()->regenerate(); // Sesi aman (cegah session fixation)
+
+            return redirect()->intended(route('dashboard'));
+        }
+
         if ($user && $user->aktif && Hash::check($request->password, $user->password_hash)) {
             // Aplikasi web hanya untuk Pemilik dan Admin Gudang
             if (!in_array($user->peran, ['pemilik', 'admin_gudang'])) {
