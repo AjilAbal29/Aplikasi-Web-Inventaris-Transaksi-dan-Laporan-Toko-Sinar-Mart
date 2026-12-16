@@ -6,8 +6,8 @@ use App\Models\Barang;
 use App\Models\DetailTransaksi;
 use App\Models\Penerimaan;
 use App\Models\Transaksi;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
@@ -32,14 +32,54 @@ class DashboardController extends Controller
             return view('dashboard.kasir', compact('shiftAktif', 'transaksis', 'barangs'));
         }
 
-        // Jika Admin Gudang, arahkan ke dashboard ringkas gudang
         if ($user->peran === 'admin_gudang') {
             $stokMenipis = Barang::whereColumn('stok', '<=', 'stok_minimum')->where('aktif', 1)->get();
             $penerimaanMenunggu = Penerimaan::where('status_verifikasi', 'menunggu')->count();
+
             return view('dashboard.gudang', compact('stokMenipis', 'penerimaanMenunggu'));
         }
 
-        // Tugas 4g: Dashboard Pemilik
+        if ($user->peran === 'pemasok') {
+            $penerimaans = Penerimaan::with('details.barang')
+                ->where(function ($query) use ($user) {
+                    if (!empty($user->pemasok_id)) {
+                        $query->where('pemasok_id', $user->pemasok_id);
+                    } else {
+                        $query->whereHas('pemasok', fn($q) => $q->where('nama', $user->nama));
+                    }
+                })
+                ->orderByDesc('id')
+                ->get();
+
+            $menungguVerifikasi = $penerimaans->where('status_verifikasi', 'menunggu')->count();
+            $terverifikasi = $penerimaans->where('status_verifikasi', 'terverifikasi')->count();
+
+            $fakturLunas = $penerimaans->filter(
+                fn($item) => strtolower((string) ($item->status_bayar ?? '')) === 'lunas'
+            )->count();
+
+            $fakturUtang = $penerimaans->filter(
+                fn($item) => strtolower((string) ($item->status_bayar ?? '')) === 'utang'
+            )->count();
+
+            $fakturTunai = $penerimaans->filter(
+                fn($item) => strtolower((string) ($item->status_bayar ?? '')) === 'tunai'
+            )->count();
+
+            return view('dashboard.pemasok', compact(
+                'penerimaans',
+                'menungguVerifikasi',
+                'terverifikasi',
+                'fakturLunas',
+                'fakturUtang',
+                'fakturTunai'
+            ));
+        }
+
+        if ($user->peran !== 'pemilik') {
+            abort(403);
+        }
+
         $hariIni = now()->toDateString();
 
         $penjualanHariIni = Transaksi::whereDate('waktu', $hariIni)
@@ -50,13 +90,11 @@ class DashboardController extends Controller
             ->where('status', 'lunas')
             ->count();
 
-        // Laba kotor = (harga_satuan - harga_beli) * jumlah dari transaksi lunas hari ini
         $labaKotor = DetailTransaksi::join('transaksi', 'detail_transaksi.transaksi_id', '=', 'transaksi.id')
             ->whereDate('transaksi.waktu', $hariIni)
             ->where('transaksi.status', 'lunas')
             ->sum(DB::raw('(detail_transaksi.harga_satuan - detail_transaksi.harga_beli) * detail_transaksi.jumlah'));
 
-        // Barang terlaris
         $barangTerlaris = DetailTransaksi::join('barang', 'detail_transaksi.kode_barang', '=', 'barang.kode')
             ->join('transaksi', 'detail_transaksi.transaksi_id', '=', 'transaksi.id')
             ->where('transaksi.status', 'lunas')
@@ -70,8 +108,12 @@ class DashboardController extends Controller
         $penerimaanMenunggu = Penerimaan::with('pemasok')->where('status_verifikasi', 'menunggu')->get();
 
         return view('dashboard.pemilik', compact(
-            'penjualanHariIni', 'jumlahTransaksi', 'labaKotor',
-            'barangTerlaris', 'stokMenipis', 'penerimaanMenunggu'
+            'penjualanHariIni',
+            'jumlahTransaksi',
+            'labaKotor',
+            'barangTerlaris',
+            'stokMenipis',
+            'penerimaanMenunggu'
         ));
     }
 }

@@ -1,62 +1,48 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\BarangController;
 use App\Http\Controllers\PenerimaanController;
-use App\Http\Controllers\TransaksiController;
 use App\Http\Controllers\ReturController;
+use App\Http\Controllers\TransaksiController;
 use App\Http\Controllers\ShiftController;
-use App\Http\Controllers\KasirController;
+use App\Http\Controllers\AuthController;
 
-// Redirect halaman awal ke login
-Route::get('/', fn() => redirect()->route('login'));
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+});
 
-// Autentikasi
-Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.post');
-Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
-// Area Terproteksi Login
-Route::middleware('auth')->group(function () {
+Route::get('/', function () {
+    return redirect()->route('login');
+});
 
-    // Dashboard (Otomatis menyesuaikan Pemilik, Admin Gudang, Pemasok, & Kasir)
+Route::middleware(['auth'])->group(function () {
+    // Dashboard Utama
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Daftar Barang & Stok Menipis (Pemilik & Admin Gudang)
-    Route::get('/barang', [BarangController::class, 'index'])->name('barang.index');
+    // Manajemen Barang
+    Route::resource('barang', BarangController::class);
+    Route::patch('/barang/{barang}/toggle', [BarangController::class, 'toggle'])->name('barang.toggle');
 
-    // Khusus Admin Gudang
-    Route::middleware('peran:admin_gudang')->group(function () {
-        Route::get('/barang/tambah', [BarangController::class, 'create'])->name('barang.create');
-        Route::post('/barang', [BarangController::class, 'store'])->name('barang.store');
-        Route::get('/barang/{kode}/edit', [BarangController::class, 'edit'])->name('barang.edit');
-        Route::put('/barang/{kode}', [BarangController::class, 'update'])->name('barang.update');
-        Route::patch('/barang/{kode}/nonaktif', [BarangController::class, 'toggleAktif'])->name('barang.toggle');
+    // Penerimaan & Pengiriman Barang
+    Route::resource('penerimaan', PenerimaanController::class);
+    Route::post('/penerimaan/{id}/verifikasi', [PenerimaanController::class, 'verifikasi'])->name('penerimaan.verifikasi');
+    Route::post('/penerimaan/{id}/kirim', [PenerimaanController::class, 'kirim'])->name('penerimaan.kirim');
 
-        Route::get('/penerimaan/tambah', [PenerimaanController::class, 'create'])->name('penerimaan.create');
-        Route::post('/penerimaan', [PenerimaanController::class, 'store'])->name('penerimaan.store');
-    });
+    // Retur Barang
+    Route::resource('retur', ReturController::class);
+    Route::post('/retur/{id}/setujui', [ReturController::class, 'setujui'])->name('retur.setujui');
 
-    // Daftar Penerimaan (Admin Gudang & Pemilik)
-    Route::get('/penerimaan', [PenerimaanController::class, 'index'])->name('penerimaan.index');
-
-    // Khusus Pemilik
-    Route::middleware('peran:pemilik')->group(function () {
-        Route::post('/penerimaan/{id}/verifikasi', [PenerimaanController::class, 'verifikasi'])->name('penerimaan.verifikasi');
-        Route::get('/transaksi', [TransaksiController::class, 'index'])->name('transaksi.index');
-        Route::post('/transaksi/{id}/duplikat', [TransaksiController::class, 'tandaiDuplikat'])->name('transaksi.duplikat');
-        Route::get('/retur', [ReturController::class, 'index'])->name('retur.index');
-        Route::post('/retur/{id}/setujui', [ReturController::class, 'setujui'])->name('retur.setujui');
-        Route::get('/shift', [ShiftController::class, 'index'])->name('shift.index');
-    });
-
-    // Khusus Kasir (POS Web)
-    Route::middleware('peran:kasir')->prefix('kasir')->name('kasir.')->group(function () {
-        Route::post('/buka-shift', [KasirController::class, 'bukaShift'])->name('buka_shift');
-        Route::post('/transaksi', [KasirController::class, 'simpanTransaksi'])->name('transaksi');
-        Route::post('/tutup-shift', [KasirController::class, 'tutupShift'])->name('tutup_shift');
-    });
-
+    // Transaksi Kasir & Shift
+    Route::resource('transaksi', TransaksiController::class);
+    // Transaksi Kasir & Shift
+    Route::resource('transaksi', TransaksiController::class);
+    Route::post('/transaksi/{transaksi}/duplikat', [TransaksiController::class, 'duplikat'])->name('transaksi.duplikat');
+    Route::resource('shift', ShiftController::class);
+    Route::post('/shift/{id}/tutup', [ShiftController::class, 'tutup'])->name('shift.tutup');
 });
+
+require __DIR__.'/settings.php';

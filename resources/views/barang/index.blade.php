@@ -1,9 +1,14 @@
 @extends('layouts.app')
 
 @section('content')
+@php
+    $peranUser = strtolower((string) (auth()->user()->peran ?? auth()->user()->role ?? ''));
+    $isOwner = in_array($peranUser, ['pemilik', 'owner'], true);
+@endphp
+
 <div class="flex justify-between items-center mb-4">
     <h2 class="text-2xl font-bold">Daftar Barang & Monitoring Stok</h2>
-    @if(auth()->user()->peran === 'admin_gudang')
+    @if($isOwner)
         <a href="{{ route('barang.create') }}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded font-medium">+ Tambah Barang</a>
     @endif
 </div>
@@ -19,7 +24,7 @@
                 <th class="p-3 text-right">Harga Jual</th>
                 <th class="p-3 text-center">Stok / Min</th>
                 <th class="p-3 text-center">Status</th>
-                @if(auth()->user()->peran === 'admin_gudang')
+                @if($isOwner)
                     <th class="p-3 text-center">Aksi</th>
                 @endif
             </tr>
@@ -46,11 +51,12 @@
                             {{ $b->aktif ? 'Aktif' : 'Nonaktif' }}
                         </span>
                     </td>
-                    @if(auth()->user()->peran === 'admin_gudang')
+                    @if($isOwner)
                         <td class="p-3 text-center space-x-2">
                             <a href="{{ route('barang.edit', $b->kode) }}" class="text-blue-600 hover:underline">Edit</a>
                             <form action="{{ route('barang.toggle', $b->kode) }}" method="POST" class="inline">
-                                @csrf @method('PATCH')
+                                @csrf
+                                @method('PATCH')
                                 <button type="submit" class="text-amber-600 hover:underline">
                                     {{ $b->aktif ? 'Nonaktifkan' : 'Aktifkan' }}
                                 </button>

@@ -88,8 +88,6 @@ class KasirController extends Controller
                 'harga_satuan' => $barang->harga_jual,
                 'harga_beli'   => $barang->harga_beli,
             ]);
-
-            $barang->decrement('stok', $request->jumlah);
         });
 
         return back()->with('success', "Transaksi berhasil! Total: Rp " . number_format($total, 0, ',', '.') . " | Kembalian: Rp " . number_format($kembalian, 0, ',', '.'));
